@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignLink Campus — Centralized Live Studio &amp; 3D Avatar</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Studio Styles -->
+    <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+    <!-- ===================== STUDIO HEADER ===================== -->
+    <header class="studio-header">
+        <div class="header-left">
+            <a href="index.html" class="back-link" title="Back to Landing Page">
+                <i class="fas fa-arrow-left"></i>
+                <span>Overview</span>
+            </a>
+            <div class="studio-brand">
+                <span class="brand-mark"><i class="fas fa-hands"></i></span>
+                <span>SignLink Campus</span>
+            </div>
+            <div class="header-field" title="Campus location context">
+                <i class="fas fa-university"></i>
+                <select id="zoneSelect" aria-label="Campus zone">
+                    <option value="Lecture Hall">Lecture Hall</option>
+                    <option value="Library Desk">Library Desk</option>
+                    <option value="Hostel &amp; Mess">Hostel &amp; Mess</option>
+                    <option value="Admin &amp; Clinic">Admin &amp; Clinic</option>
+                </select>
+            </div>
+            <div class="header-field" title="Editable student display name">
+                <i class="fas fa-user"></i>
+                <input type="text" id="studentNameInput" value="Tanisha" aria-label="Student name" placeholder="Your name" />
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="mode-tabs" role="tablist" aria-label="Workspace view">
+                <button class="mode-tab active" data-view="split" type="button">
+                    <i class="fas fa-columns"></i> Two-Way Split
+                </button>
+                <button class="mode-tab" data-view="sign" type="button">
+                    <i class="fas fa-hand-paper"></i> Sign → Voice
+                </button>
+                <button class="mode-tab" data-view="avatar" type="button">
+                    <i class="fas fa-cube"></i> Voice → Avatar
+                </button>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="engine-badge" id="engineBadge">
+                <span class="dot"></span>
+                <span>Checking Engine…</span>
+            </div>
+            <button class="aws-drawer-btn" id="openAwsBtn" type="button">
+                <i class="fab fa-aws"></i>
+                <span>AWS Free Tier</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================== MAIN WORKSPACE ===================== -->
+    <main class="studio-main">
+        <div class="split-grid" id="splitGrid">
+            <!-- LEFT: LIVE SIGN DETECTION & INTERPRETER -->
+            <section class="panel panel-detect" aria-label="Live sign language detection">
+                <div class="panel-head">
+                    <div class="panel-title-wrap">
+                        <div class="panel-icon terracotta"><i class="fas fa-hand-paper"></i></div>
+                        <div>
+                            <div class="panel-kicker">Direction 01 · Live Interpreter</div>
+                            <h2 class="panel-title">Sign → Text &amp; Voice</h2>
+                        </div>
+                    </div>
+
+                    <div class="source-pills" role="group" aria-label="Detection source">
+                        <button class="source-pill active" data-source="backend" type="button">Live AI (Fast)</button>
+                        <button class="source-pill" data-source="browser" type="button">Browser Cam</button>
+                        <button class="source-pill" data-source="demo" type="button">Demo Pad</button>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <!-- Camera / MJPEG Viewport -->
+                    <div class="camera-stage">
+                        <img id="mjpegStream" alt="Live MediaPipe hand tracking and BiLSTM recognition stream" />
+                        <video id="browserVideo" autoplay playsinline muted></video>
+                        <canvas id="overlayCanvas"></canvas>
+
+                        <div class="stage-hud-top">
+                            <span class="hud-chip" id="handHud">MODEL READY</span>
+                            <span class="hud-chip" id="fpsHud">0 FPS</span>
+                        </div>
+
+                        <div class="camera-placeholder" id="cameraPlaceholder">
+                            <div class="placeholder-icon"><i class="fas fa-video"></i></div>
+                            <h3>Live PyTorch BiLSTM</h3>
+                            <p>Click Start Camera to launch MediaPipe Hands + our trained 2-layer Bidirectional LSTM stream.</p>
+                        </div>
+
+                        <div class="buffer-strip">
+                            <span>BUFFER</span>
+                            <div class="buffer-track"><div class="buffer-fill" id="bufferFill"></div></div>
+                            <span id="bufferText">0 / 90 frames</span>
+                        </div>
+                    </div>
+
+                    <!-- Primary Camera Controls -->
+                    <div class="btn-row" style="justify-content: space-between;">
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="cameraStartBtn" type="button">
+                                <i class="fas fa-camera"></i> Start Camera
+                            </button>
+                            <button class="btn btn-soft" id="cameraStopBtn" type="button" disabled>
+                                <i class="fas fa-stop"></i> Stop
+                            </button>
+                        </div>
+                        <label class="threshold-wrap" title="Minimum softmax probability required to accept a sign">
+                            <span>Threshold</span>
+                            <input type="range" id="thresholdSlider" min="0.25" max="0.95" step="0.05" value="0.50" />
+                            <strong id="thresholdVal">50%</strong>
+                        </label>
+                    </div>
+
+                    <!-- Interactive Demo Sign Pad (for webcam-free testing or static hosting) -->
+                    <div class="demo-sign-pad hidden" id="demoSignPad">
+                        <div class="demo-pad-label">
+                            <i class="fas fa-magic"></i>
+                            <span>Interactive Demo Pad — click any trained sign to simulate live BiLSTM detection:</span>
+                        </div>
+                        <div class="demo-pad-buttons">
+                            <button class="demo-chip" data-demo-sign="hello" type="button">Hello (नमस्ते)</button>
+                            <button class="demo-chip" data-demo-sign="name" type="button">My Name</button>
+                            <button class="demo-chip" data-demo-sign="yes" type="button">Yes (हाँ)</button>
+                            <button class="demo-chip" data-demo-sign="no" type="button">No (नहीं)</button>
+                            <button class="demo-chip" data-demo-sign="please" type="button">Please (कृपया)</button>
+                            <button class="demo-chip" data-demo-sign="sorry" type="button">Sorry (माफ़)</button>
+                            <button class="demo-chip" data-demo-sign="thank_you" type="button">Thank You (धन्यवाद)</button>
+                        </div>
+                    </div>
+
+                    <!-- Live Spotlight + 7-Class Softmax Distribution -->
+                    <div class="detect-grid">
+                        <div class="spotlight-card">
+                            <div>
+                                <div class="spotlight-label">Active Sign</div>
+                                <div class="spotlight-word" id="spotlightWord">Waiting…</div>
+                                <div class="spotlight-hindi" id="spotlightHindi">Show a sign or use Demo Pad</div>
+                            </div>
+                            <div class="spotlight-conf">
+                                <span>Confidence:</span>
+                                <span class="conf-badge" id="spotlightConf">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="probs-card">
+                            <div class="spotlight-label" style="margin-bottom: 2px;">Softmax Probabilities (7 Classes)</div>
+                            <div id="probBars"></div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Sentence Builder (replaces broken OpenCV waitKey controls) -->
+                    <div class="sentence-box">
+                        <div class="sentence-head">
+                            <span class="spotlight-label">Sentence Builder · Keys: A = Add · S = Speak HI · E = EN · C = Clear</span>
+                        </div>
+                        <div class="sentence-chips" id="sentenceChips">
+                            <span class="sentence-placeholder">No words added yet — press <strong>A</strong> or click <strong>Add Word</strong>.</span>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary btn-sm" id="addWordBtn" type="button" disabled>
+                                <i class="fas fa-plus"></i> Add Word (A)
+                            </button>
+                            <button class="btn btn-soft btn-sm" id="undoWordBtn" type="button">
+                                <i class="fas fa-undo"></i> Undo
+                            </button>
+                            <button class="btn btn-teal btn-sm" id="speakEnBtn" type="button">
+                                <i class="fas fa-volume-up"></i> Speak EN
+                            </button>
+                            <button class="btn btn-teal btn-sm" id="speakHiBtn" type="button">
+                                <i class="fas fa-language"></i> Speak HI (S)
+                            </button>
+                            <button class="btn btn-soft btn-sm" id="sendToAvatarBtn" type="button">
+                                <i class="fas fa-share"></i> Mirror to Avatar
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="clearSentenceBtn" type="button">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT: SUNLIT 3D SIGNING AVATAR -->
+            <section class="panel panel-avatar" aria-label="3D sign language avatar">
+                <div class="panel-head">
+                    <div class="panel-title-wrap">
+                        <div class="panel-icon teal"><i class="fas fa-cube"></i></div>
+                        <div>
+                            <div class="panel-kicker">Direction 02 · Interactive WebGL</div>
+                            <h2 class="panel-title">Voice / Text → 3D Avatar</h2>
+                        </div>
+                    </div>
+
+                    <div class="header-field" title="Switch avatar rig">
+                        <i class="fas fa-user-astronaut" style="color: var(--teal);"></i>
+                        <select id="rigSelect" aria-label="Avatar rig style">
+                            <option value="campus">Campus Avatar (8 Clips + No)</option>
+                            <option value="kinematic">Kinematics Rig (Extra 4 Clips)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <!-- Sunlit 3D Viewport -->
+                    <div class="avatar-stage">
+                        <canvas id="avatarCanvas"></canvas>
+
+                        <div class="avatar-overlay-top">
+                            <div class="avatar-status-pill">
+                                <span class="dot"></span>
+                                <span id="avatarStatus">Initializing 3D Studio…</span>
+                            </div>
+                        </div>
+
+                        <div class="avatar-preset-bar">
+                            <button class="preset-btn active" data-cam-preset="front" type="button">Front</button>
+                            <button class="preset-btn" data-cam-preset="upper" type="button">Upper Body</button>
+                            <button class="preset-btn" data-cam-preset="threeQuarter" type="button">3/4 View</button>
+                        </div>
+
+                        <div class="avatar-cam-bar">
+                            <button class="cam-btn" id="zoomInBtn" title="Zoom in" type="button"><i class="fas fa-plus"></i></button>
+                            <button class="cam-btn" id="zoomOutBtn" title="Zoom out" type="button"><i class="fas fa-minus"></i></button>
+                            <button class="cam-btn" id="resetCamBtn" title="Reset view" type="button"><i class="fas fa-rotate-left"></i></button>
+                        </div>
+
+                        <div class="avatar-loader active" id="avatarLoader">
+                            <div class="spinner"></div>
+                            <span>Loading Campus Avatar…</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Queue Strip -->
+                    <div class="queue-strip" id="queueStrip">
+                        <span>Queue idle — type, speak, or tap a quick phrase below.</span>
+                    </div>
+
+                    <!-- Voice Dictation + Text Composer -->
+                    <div class="composer">
+                        <button class="mic-btn" id="micBtn" title="Speak with microphone" type="button">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <input id="composeInput" type="text" placeholder="Type or speak a reply (e.g. 'hello please thank you')…" />
+                        <button class="btn btn-teal btn-sm" id="composeSendBtn" type="button">
+                            <i class="fas fa-play"></i> Sign
+                        </button>
+                    </div>
+
+                    <!-- Speed & Speech Options -->
+                    <div class="avatar-options-row">
+                        <label class="threshold-wrap">
+                            <span>Speed</span>
+                            <input type="range" id="speedSlider" min="0.6" max="1.6" step="0.1" value="1.1" />
+                            <strong id="speedVal">1.1×</strong>
+                        </label>
+                        <div class="btn-row">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="autoSpeakToggle" checked />
+                                Auto-Speak
+                            </label>
+                            <div class="header-field" style="padding: 3px 10px;">
+                                <select id="langSelect" aria-label="Speech language">
+                                    <option value="en">EN Speech</option>
+                                    <option value="hi">HI Speech</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Direct Sign Buttons (clean UTF-8 vector icons, zero mojibake) -->
+                    <div>
+                        <div class="phrase-section-label">Campus Avatar Motions (Unified Rig · Smooth Crossfade)</div>
+                        <div class="quick-actions-grid">
+                            <button class="action-pill" data-avatar-action="hello" data-speak="Hello" type="button"><i class="fas fa-hand-spock"></i> Wave / Hello</button>
+                            <button class="action-pill" data-avatar-action="greet" data-speak="Welcome" type="button"><i class="fas fa-smile"></i> Greet</button>
+                            <button class="action-pill" data-avatar-action="please" data-speak="Please" type="button"><i class="fas fa-praying-hands"></i> Please / Namaste</button>
+                            <button class="action-pill" data-avatar-action="thanks" data-speak="Thank you" type="button"><i class="fas fa-hands-clapping"></i> Thank You</button>
+                            <button class="action-pill" data-avatar-action="yes" data-speak="Yes" type="button"><i class="fas fa-thumbs-up"></i> Yes / Good</button>
+                            <button class="action-pill" data-avatar-action="no" data-speak="No" type="button"><i class="fas fa-times-circle"></i> No</button>
+                            <button class="action-pill" data-avatar-action="sorry" data-speak="Sorry" type="button"><i class="fas fa-heart"></i> Sorry / Bow</button>
+                            <button class="action-pill" data-avatar-action="name" data-speak="Nice to meet you" type="button"><i class="fas fa-handshake"></i> Handshake</button>
+                            <button class="action-pill" data-avatar-action="salute" data-speak="Hello professor" type="button"><i class="fas fa-user-tie"></i> Salute</button>
+                            <button class="action-pill kinematic" data-avatar-action="thankful" data-speak="Thank you so much" type="button"><i class="fas fa-star"></i> Thankful (Rig)</button>
+                            <button class="action-pill kinematic" data-avatar-action="point" data-speak="Look there" type="button"><i class="fas fa-hand-point-right"></i> Point (Rig)</button>
+                            <button class="action-pill kinematic" data-avatar-action="count" data-speak="One two three" type="button"><i class="fas fa-list-ol"></i> Count (Rig)</button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Campus Quick-Phrases -->
+                    <div>
+                        <div class="phrase-section-label">Quick Campus Replies (Context-Aware)</div>
+                        <div class="quick-actions-grid" id="zoneQuickPhrases"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===================== SHARED TWO-WAY TRANSCRIPT ===================== -->
+        <section class="transcript-panel" aria-label="Shared two-way conversation transcript">
+            <div class="panel-head">
+                <div class="panel-title-wrap">
+                    <div class="panel-icon terracotta"><i class="fas fa-comments"></i></div>
+                    <div>
+                        <div class="panel-kicker">Shared Conversation Log</div>
+                        <h2 class="panel-title">Two-Way Campus Transcript</h2>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-soft btn-sm" id="copyTranscriptBtn" type="button"><i class="fas fa-copy"></i> Copy</button>
+                    <button class="btn btn-teal btn-sm" id="saveSessionBtn" type="button"><i class="fas fa-cloud-upload-alt"></i> Save Session</button>
+                    <button class="btn btn-soft btn-sm" id="exportTranscriptBtn" type="button"><i class="fas fa-file-export"></i> Export JSON</button>
+                    <button class="btn btn-danger btn-sm" id="clearTranscriptBtn" type="button"><i class="fas fa-eraser"></i> Clear</button>
+                </div>
+            </div>
+            <div class="transcript-feed" id="transcriptFeed">
+                <div class="transcript-empty">
+                    Messages from both sides appear here in real time. Sign a sentence on the left or speak/type on the right.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================== AWS FREE TIER DRAWER ===================== -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="aws-drawer" id="awsDrawer" aria-label="AWS Free Tier cloud status">
+        <div class="drawer-head">
+            <h3><i class="fab fa-aws" style="color: var(--amber); margin-right: 6px;"></i> AWS Free Tier Status</h3>
+            <button class="cam-btn" id="closeAwsBtn" type="button" aria-label="Close drawer"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="drawer-body">
+            <div class="demo-sign-pad" style="background: var(--teal-soft); border-color: rgba(31,111,102,0.22);">
+                <div class="demo-pad-label" style="color: var(--teal-dark);">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="awsNoteText">Inspecting AWS configuration…</span>
+                </div>
+            </div>
+
+            <div>
+                <div class="phrase-section-label">Connected / Ready AWS Services</div>
+                <div style="display:flex;flex-direction:column;gap:8px;" id="awsServicesList"></div>
+            </div>
+
+            <div>
+                <div class="phrase-section-label">Saved Campus Sessions</div>
+                <div style="display:flex;flex-direction:column;gap:8px;" id="savedSessionsList"></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Three.js + GLTFLoader + OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- MediaPipe Hands JS (pinned version for reliable fast WASM loading in Browser Cam mode) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+
+    <!-- Studio Engines -->
+    <script src="js/avatar-engine.js"></script>
+    <script src="js/studio.js"></script>
+</body>
+</html>

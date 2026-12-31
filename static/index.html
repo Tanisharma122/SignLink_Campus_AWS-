@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignLink Campus — Real-Time Two-Way Sign Language Platform | AWS ShipIt</title>
+    <meta name="description" content="A warm, accessible two-way sign language communication platform for college campuses — combining real-time MediaPipe + BiLSTM recognition, a 3D signing avatar, and AWS Free Tier cloud architecture." />
+
+    <!-- Google Fonts: Fraunces (Editorial Display) + Plus Jakarta Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/landing.css" />
+</head>
+<body>
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Full-bleed Daylight Three.js 21-Landmark Hand Constellation -->
+    <div id="hero-canvas-wrap" aria-hidden="true">
+        <canvas id="hero-canvas"></canvas>
+    </div>
+
+    <!-- Floating Pill Navigation -->
+    <header class="site-nav" id="siteNav">
+        <a href="#top" class="nav-brand">
+            <span class="brand-mark"><i class="fas fa-hands"></i></span>
+            <span>SignLink Campus</span>
+            <span class="nav-brand-sub">AWS ShipIt</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+            <a href="#bridge">Two-Way Bridge</a>
+            <a href="#campus">Campus Zones</a>
+            <a href="#vocabulary">Sign Set</a>
+            <a href="#aws">AWS Architecture</a>
+        </nav>
+
+        <a href="studio.html" class="nav-cta">
+            <span>Open Live Studio</span>
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </header>
+
+    <div class="page-layer" id="top">
+        <!-- ===================== HERO ===================== -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-grid">
+                    <div class="hero-copy">
+                        <div class="eyebrow">
+                            <span class="eyebrow-dot"></span>
+                            <span>AWS ShipIt Challenge · Techfest, IIT Bombay</span>
+                        </div>
+
+                        <h1 class="hero-title">
+                            <span class="line-mask"><span class="line-inner">Every student deserves</span></span>
+                            <span class="line-mask"><span class="line-inner">to be <em>heard</em> across</span></span>
+                            <span class="line-mask"><span class="line-inner">campus.</span></span>
+                        </h1>
+
+                        <p class="hero-subtitle">
+                            <strong>SignLink Campus</strong> unites real-time hand-landmark AI recognition
+                            and an interactive 3D signing avatar in one workspace — helping Deaf and
+                            non-speaking students connect effortlessly with professors, library desks,
+                            hostel offices, and friends in English and Hindi.
+                        </p>
+
+                        <div class="hero-actions">
+                            <a href="studio.html" class="btn btn-primary">
+                                <i class="fas fa-video"></i>
+                                <span>Launch Two-Way Studio</span>
+                            </a>
+                            <a href="studio.html?mode=demo" class="btn btn-secondary">
+                                <i class="fas fa-play-circle"></i>
+                                <span>Try Interactive Demo</span>
+                            </a>
+                        </div>
+
+                        <div class="hero-proof-row">
+                            <span class="proof-chip"><i class="fas fa-check-circle"></i> Live MediaPipe + BiLSTM</span>
+                            <span class="proof-chip"><i class="fas fa-cube"></i> Unified 3D Avatar Engine</span>
+                            <span class="proof-chip"><i class="fas fa-cloud"></i> AWS Free Tier Ready</span>
+                        </div>
+                    </div>
+
+                    <aside class="hero-stage-card" aria-label="Live constellation preview">
+                        <div class="stage-card-head">
+                            <span class="stage-badge">21 3D Landmarks</span>
+                            <span class="stage-live">Interactive WebGL</span>
+                        </div>
+                        <div class="stage-card-title">Move your cursor &amp; scroll</div>
+                        <p class="stage-card-desc">
+                            The floating sculpture maps the exact 21 hand joints extracted each frame by
+                            MediaPipe Hands and fed into our 90-frame Bidirectional LSTM.
+                        </p>
+                        <div class="stage-gesture-pills">
+                            <a class="gesture-pill" href="studio.html?phrase=hello">hello</a>
+                            <a class="gesture-pill" href="studio.html?phrase=please">please</a>
+                            <a class="gesture-pill" href="studio.html?phrase=thanks">thank you</a>
+                            <a class="gesture-pill" href="studio.html?phrase=yes">yes</a>
+                            <a class="gesture-pill" href="studio.html?phrase=sorry">sorry</a>
+                            <a class="gesture-pill" href="studio.html?phrase=name">my name</a>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <a href="#metrics" class="scroll-cue" aria-label="Scroll to explore">
+                <span>Scroll</span>
+                <span class="scroll-line"></span>
+            </a>
+        </section>
+
+        <!-- ===================== METRICS BAND ===================== -->
+        <section class="metrics-band" id="metrics">
+            <div class="container">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" data-count="21">21</div>
+                        <div class="metric-label">3D Hand Keypoints</div>
+                        <div class="metric-sub">Tracked per frame via MediaPipe Hands (x, y, z = 63 features).</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value"><span data-count="90">90</span><span class="unit">f</span></div>
+                        <div class="metric-label">Temporal Motion Window</div>
+                        <div class="metric-sub">2-layer Bidirectional LSTM evaluates full dynamic gestures.</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" data-count="12">12</div>
+                        <div class="metric-label">3D Avatar Motion Clips</div>
+                        <div class="metric-sub">Smooth crossfaded Campus Avatar + Kinematics Rig studio.</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" data-prefix="$" data-count="0">$0</div>
+                        <div class="metric-label">AWS Free Tier Architecture</div>
+                        <div class="metric-sub">S3, CloudFront, Lambda, DynamoDB &amp; Polly-ready blueprint.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== TWO-WAY BRIDGE ===================== -->
+        <section class="section section-surface" id="bridge">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <div class="section-kicker"><i class="fas fa-arrows-left-right"></i> Centralized Communication Studio</div>
+                        <h2 class="section-title">One unified workspace for <em>both</em> sides of a conversation.</h2>
+                    </div>
+                    <p class="section-lead">
+                        Instead of separate disconnected scripts, SignLink Campus places live sign
+                        detection and the 3D signing avatar side by side — synchronized through a shared
+                        campus conversation log.
+                    </p>
+                </div>
+
+                <div class="bridge-grid">
+                    <article class="bridge-card">
+                        <div class="bridge-icon"><i class="fas fa-hand-paper"></i></div>
+                        <div>
+                            <div class="bridge-tag">Direction 01 · Deaf / Non-Speaking Student</div>
+                            <h3>Sign → Text &amp; Voice</h3>
+                        </div>
+                        <p>
+                            Perform gestures in front of any laptop or desk webcam. Our calibrated BiLSTM
+                            model displays live probabilities across all 7 classes, builds full sentences,
+                            and speaks them aloud in English or Hindi.
+                        </p>
+                        <ul class="bridge-steps">
+                            <li><span class="step-n">1</span> Capture 21 3D hand coordinates at real-time speed</li>
+                            <li><span class="step-n">2</span> Classify 90-frame temporal sequence with PyTorch BiLSTM</li>
+                            <li><span class="step-n">3</span> Vocalize sentence via Amazon Polly / gTTS / Web Speech</li>
+                        </ul>
+                    </article>
+
+                    <div class="bridge-connector" aria-hidden="true">
+                        <div class="connector-node"><i class="fas fa-exchange-alt"></i></div>
+                        <span class="connector-label">Shared Transcript</span>
+                    </div>
+
+                    <article class="bridge-card reverse">
+                        <div class="bridge-icon"><i class="fas fa-microphone-alt"></i></div>
+                        <div>
+                            <div class="bridge-tag">Direction 02 · Professor, Staff &amp; Peers</div>
+                            <h3>Voice / Text → 3D Avatar</h3>
+                        </div>
+                        <p>
+                            Speak using your microphone or type a quick campus reply. SignLink tokenizes
+                            the phrase into semantic sign queues and animates our sunlit 3D character with
+                            silky crossfades and synchronized captions.
+                        </p>
+                        <ul class="bridge-steps">
+                            <li><span class="step-n">1</span> Dictate live speech or tap a campus quick-phrase</li>
+                            <li><span class="step-n">2</span> Queue matching Mixamo GLB clips on one persistent rig</li>
+                            <li><span class="step-n">3</span> Orbit 360°, adjust speed, and replay with bilingual audio</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <div class="studio-preview">
+                    <div class="preview-media">
+                        <img src="assets/avatar_3d_demo.png" alt="SignLink 3D character performing a live waving sign language gesture" />
+                        <div class="preview-caption-bar">
+                            <span><strong>Polished Daylight Studio</strong> · Single persistent rig</span>
+                            <span style="color: var(--teal); font-family: var(--font-mono); font-size: 0.74rem;">UTF-8 · Zero flicker</span>
+                        </div>
+                    </div>
+                    <div class="preview-copy">
+                        <h4>Upgraded for real campus deployment.</h4>
+                        <p>
+                            We eliminated the old two-port Streamlit iframe, fixed mojibake encoding and
+                            uncalibrated logit confidence scores, replaced harsh dark-blue voids with a
+                            calm daylight studio, and added full keyboard &amp; browser-camera fallbacks.
+                        </p>
+                        <div class="feature-pills">
+                            <span class="feature-pill">Softmax Probability Bars</span>
+                            <span class="feature-pill">0.35s Clip Crossfades</span>
+                            <span class="feature-pill">Procedural “No” Gesture</span>
+                            <span class="feature-pill">EN / HI Bilingual Speech</span>
+                            <span class="feature-pill">Exportable AWS Logs</span>
+                        </div>
+                        <a href="studio.html" class="btn btn-teal">
+                            <i class="fas fa-arrow-up-right-from-square"></i>
+                            <span>Enter Centralized Studio</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== CAMPUS ZONES ===================== -->
+        <section class="section section-alt" id="campus">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <div class="section-kicker teal"><i class="fas fa-university"></i> Real College Impact</div>
+                        <h2 class="section-title">Designed for everyday moments on an Indian college campus.</h2>
+                    </div>
+                    <p class="section-lead">
+                        Select any campus setting below to launch the Live Studio pre-loaded with context
+                        tag, quick replies, and synchronized two-way transcription.
+                    </p>
+                </div>
+
+                <div class="zones-grid">
+                    <a class="zone-card" href="studio.html?zone=Lecture%20Hall&phrase=hello%20please%20repeat">
+                        <div class="zone-top">
+                            <div class="zone-icon c1"><i class="fas fa-chalkboard-teacher"></i></div>
+                            <span class="zone-num">01</span>
+                        </div>
+                        <h3>Lecture Hall</h3>
+                        <p>Ask clarifying questions during class, greet faculty, or confirm attendance with instant spoken output.</p>
+                        <div class="zone-phrase">“Hello, please repeat — thank you.”</div>
+                        <span class="zone-cta">Open Lecture Desk <i class="fas fa-arrow-right"></i></span>
+                    </a>
+
+                    <a class="zone-card" href="studio.html?zone=Library%20Desk&phrase=hello%20please%20thanks">
+                        <div class="zone-top">
+                            <div class="zone-icon c2"><i class="fas fa-book-open"></i></div>
+                            <span class="zone-num">02</span>
+                        </div>
+                        <h3>Library &amp; Labs</h3>
+                        <p>Request lab equipment, locate study seats, or check out books quietly without writing back and forth.</p>
+                        <div class="zone-phrase">“Please help me find this book.”</div>
+                        <span class="zone-cta">Open Library Desk <i class="fas fa-arrow-right"></i></span>
+                    </a>
+
+                    <a class="zone-card" href="studio.html?zone=Hostel%20%26%20Mess&phrase=yes%20thanks">
+                        <div class="zone-top">
+                            <div class="zone-icon c3"><i class="fas fa-utensils"></i></div>
+                            <span class="zone-num">03</span>
+                        </div>
+                        <h3>Hostel &amp; Mess</h3>
+                        <p>Communicate dietary needs, maintenance requests, or quick updates with wardens and canteen staff.</p>
+                        <div class="zone-phrase">“Yes, thank you — namaste!”</div>
+                        <span class="zone-cta">Open Hostel Desk <i class="fas fa-arrow-right"></i></span>
+                    </a>
+
+                    <a class="zone-card" href="studio.html?zone=Admin%20%26%20Medical&phrase=sorry%20my%20name">
+                        <div class="zone-top">
+                            <div class="zone-icon c4"><i class="fas fa-notes-medical"></i></div>
+                            <span class="zone-num">04</span>
+                        </div>
+                        <h3>Admin &amp; Clinic</h3>
+                        <p>Introduce yourself quickly at registration windows, exam cells, or the campus health center.</p>
+                        <div class="zone-phrase">“Sorry, my name is …”</div>
+                        <span class="zone-cta">Open Help Desk <i class="fas fa-arrow-right"></i></span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== RECOGNIZED VOCABULARY ===================== -->
+        <section class="section section-surface" id="vocabulary">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <div class="section-kicker"><i class="fas fa-layer-group"></i> Trained BiLSTM Classes</div>
+                        <h2 class="section-title">7 live gestures, bilingual speech, instant avatar replay.</h2>
+                    </div>
+                    <p class="section-lead">
+                        Tap any sign card to watch the 3D avatar perform it inside the Studio, or test it live with your webcam.
+                    </p>
+                </div>
+
+                <div class="vocab-grid">
+                    <a class="vocab-card" href="studio.html?phrase=hello">
+                        <div class="vocab-id">CLASS 00</div>
+                        <div class="vocab-en">Hello</div>
+                        <div class="vocab-hi">नमस्ते</div>
+                        <div class="vocab-rom">Namaste</div>
+                    </a>
+                    <a class="vocab-card" href="studio.html?phrase=name">
+                        <div class="vocab-id">CLASS 01</div>
+                        <div class="vocab-en">My Name</div>
+                        <div class="vocab-hi">मेरा नाम</div>
+                        <div class="vocab-rom">Mera naam</div>
+                    </a>
+                    <a class="vocab-card" href="studio.html?phrase=no">
+                        <div class="vocab-id">CLASS 02</div>
+                        <div class="vocab-en">No</div>
+                        <div class="vocab-hi">नहीं</div>
+                        <div class="vocab-rom">Nahi</div>
+                    </a>
+                    <a class="vocab-card" href="studio.html?phrase=please">
+                        <div class="vocab-id">CLASS 03</div>
+                        <div class="vocab-en">Please</div>
+                        <div class="vocab-hi">कृपया</div>
+                        <div class="vocab-rom">Kripaya</div>
+                    </a>
+                    <a class="vocab-card" href="studio.html?phrase=sorry">
+                        <div class="vocab-id">CLASS 04</div>
+                        <div class="vocab-en">Sorry</div>
+                        <div class="vocab-hi">माफ़</div>
+                        <div class="vocab-rom">Maaf kijiye</div>
+                    </a>
+                    <a class="vocab-card" href="studio.html?phrase=thanks">
+                        <div class="vocab-id">CLASS 05</div>
+                        <div class="vocab-en">Thank You</div>
+                        <div class="vocab-hi">धन्यवाद</div>
+                        <div class="vocab-rom">Dhanyawad</div>
+                    </a>
+                    <a class="vocab-card" href="studio.html?phrase=yes">
+                        <div class="vocab-id">CLASS 06</div>
+                        <div class="vocab-en">Yes</div>
+                        <div class="vocab-hi">हाँ</div>
+                        <div class="vocab-rom">Haan</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== AWS FREE TIER ARCHITECTURE ===================== -->
+        <section class="section section-alt" id="aws">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <div class="section-kicker teal"><i class="fab fa-aws"></i> Cloud-Native &amp; Zero-Cost</div>
+                        <h2 class="section-title">Engineered for the <em>AWS Free Tier</em> from day one.</h2>
+                    </div>
+                    <p class="section-lead">
+                        Includes a deployable SAM / CloudFormation template (<code>infrastructure/template.yaml</code>)
+                        and live <code>boto3</code> cloud bridge with honest local fallback when credentials aren’t attached.
+                    </p>
+                </div>
+
+                <div class="arch-card">
+                    <div class="arch-diagram">
+                        <svg class="arch-svg" viewBox="0 0 920 230" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SignLink Campus AWS Free Tier Architecture">
+                            <!-- Connecting flow lines -->
+                            <path class="arch-flow-line" d="M 185 115 L 250 115" stroke="#C85A32" stroke-width="2.2" />
+                            <path class="arch-flow-line" d="M 415 115 L 480 115" stroke="#1F6F66" stroke-width="2.2" />
+                            <path class="arch-flow-line" d="M 645 92 L 710 52" stroke="#1F6F66" stroke-width="2" />
+                            <path class="arch-flow-line" d="M 645 115 L 710 115" stroke="#C9821E" stroke-width="2" />
+                            <path class="arch-flow-line" d="M 645 138 L 710 178" stroke="#C85A32" stroke-width="2" />
+
+                            <!-- Node 1: Student Browser -->
+                            <rect x="18" y="65" width="167" height="100" rx="18" fill="#FFFCF7" stroke="#C85A32" stroke-width="1.8" />
+                            <text x="101" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#C85A32" font-weight="600">EDGE CLIENT</text>
+                            <text x="101" y="121" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#1C1917" font-weight="700">Campus Browser</text>
+                            <text x="101" y="142" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">Three.js · GSAP · Webcam</text>
+
+                            <!-- Node 2: S3 + CloudFront -->
+                            <rect x="250" y="65" width="165" height="100" rx="18" fill="#FFFCF7" stroke="#1F6F66" stroke-width="1.8" />
+                            <text x="332" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#1F6F66" font-weight="600">HOSTING &amp; CDN</text>
+                            <text x="332" y="121" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#1C1917" font-weight="700">S3 + CloudFront</text>
+                            <text x="332" y="142" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">HTML · CSS · 12 GLB Assets</text>
+
+                            <!-- Node 3: API Gateway + Lambda / FastAPI -->
+                            <rect x="480" y="60" width="165" height="110" rx="18" fill="#FFFCF7" stroke="#1C1917" stroke-width="1.8" />
+                            <text x="562" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#57534E" font-weight="600">SERVERLESS API</text>
+                            <text x="562" y="117" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#1C1917" font-weight="700">API GW + Lambda</text>
+                            <text x="562" y="138" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">FastAPI / BiLSTM Engine</text>
+                            <text x="562" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#1F6F66">ap-south-1 (Mumbai)</text>
+
+                            <!-- Node 4: DynamoDB -->
+                            <rect x="710" y="20" width="192" height="58" rx="14" fill="#DCECE9" stroke="#1F6F66" stroke-width="1.4" />
+                            <text x="806" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="#16544D" font-weight="700">Amazon DynamoDB</text>
+                            <text x="806" y="63" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#1F6F66">Campus Session Logs</text>
+
+                            <!-- Node 5: Polly -->
+                            <rect x="710" y="87" width="192" height="58" rx="14" fill="#F5E8CE" stroke="#C9821E" stroke-width="1.4" />
+                            <text x="806" y="112" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="#5E3B0C" font-weight="700">Amazon Polly</text>
+                            <text x="806" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#8C5910">Kajal (EN-IN) · Aditi (HI)</text>
+
+                            <!-- Node 6: S3 Transcripts -->
+                            <rect x="710" y="154" width="192" height="58" rx="14" fill="#F4E1D7" stroke="#C85A32" stroke-width="1.4" />
+                            <text x="806" y="179" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="#7D3217" font-weight="700">Amazon S3 Archive</text>
+                            <text x="806" y="197" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#A64623">Presigned Transcripts</text>
+                        </svg>
+                    </div>
+
+                    <div class="aws-tiers-grid">
+                        <div class="aws-tile">
+                            <div class="aws-tile-head">
+                                <span class="aws-tile-name">S3 + CloudFront</span>
+                                <span class="aws-free-badge">1 TB/mo</span>
+                            </div>
+                            <p>Hosts the static daylight landing page, Studio UI, and cached 3D GLB avatar assets globally with low latency.</p>
+                        </div>
+                        <div class="aws-tile">
+                            <div class="aws-tile-head">
+                                <span class="aws-tile-name">API GW + Lambda</span>
+                                <span class="aws-free-badge">1M req/mo</span>
+                            </div>
+                            <p>Serverless session sync, transcript archival, and speech routes provisioned via AWS SAM in ap-south-1.</p>
+                        </div>
+                        <div class="aws-tile">
+                            <div class="aws-tile-head">
+                                <span class="aws-tile-name">DynamoDB</span>
+                                <span class="aws-free-badge">25 GB</span>
+                            </div>
+                            <p>Stores anonymized campus session transcripts grouped by Lecture Hall, Library, Hostel, or Admin desk.</p>
+                        </div>
+                        <div class="aws-tile">
+                            <div class="aws-tile-head">
+                                <span class="aws-tile-name">Amazon Polly</span>
+                                <span class="aws-free-badge">5M chars</span>
+                            </div>
+                            <p>Natural Indian-English (Kajal) and Hindi (Aditi) voice synthesis with automatic gTTS / Web Speech fallback.</p>
+                        </div>
+                    </div>
+
+                    <div class="aws-live-strip">
+                        <div>
+                            <i class="fas fa-signal" style="color: var(--amber); margin-right: 6px;"></i>
+                            <strong id="awsLiveStatus">Checking server connection…</strong>
+                        </div>
+                        <span id="awsLiveDetail">Ready for both localhost FastAPI inference and AWS S3 static hosting.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== FINAL CTA ===================== -->
+        <section class="final-cta">
+            <div class="container">
+                <div class="cta-panel">
+                    <div class="eyebrow" style="margin-bottom: 18px;">
+                        <span class="eyebrow-dot"></span>
+                        <span>Ready for Live Evaluation</span>
+                    </div>
+                    <h2>Experience the two-way campus bridge live.</h2>
+                    <p>
+                        Open the centralized Studio to run real-time MediaPipe + BiLSTM hand recognition,
+                        speak or type to animate the 3D avatar, save campus transcripts, and inspect the
+                        live AWS Free Tier status panel.
+                    </p>
+                    <div class="cta-buttons">
+                        <a href="studio.html" class="btn btn-primary">
+                            <i class="fas fa-rocket"></i>
+                            <span>Launch Live Studio</span>
+                        </a>
+                        <a href="studio.html?mode=demo" class="btn btn-secondary">
+                            <i class="fas fa-magic"></i>
+                            <span>No Webcam? Try Demo Mode</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="site-footer">
+            <div class="container footer-inner">
+                <div>
+                    <strong>SignLink Campus</strong> · Built by Tanisha Sharma for the
+                    <strong>AWS ShipIt Challenge × Techfest, IIT Bombay</strong>.
+                </div>
+                <div class="footer-links">
+                    <a href="studio.html">Live Studio</a>
+                    <a href="#aws">AWS Architecture</a>
+                    <a href="#campus">Campus Zones</a>
+                    <a href="https://github.com/Tanisharma122/Sign-language-Interpreter-project" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Libraries (Three.js + GSAP + ScrollTrigger) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="js/landing.js"></script>
+</body>
+</html>

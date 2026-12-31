@@ -1,0 +1,16 @@
+# SignLink Campus — AWS ShipIt Challenge Edition
+# Core Web Server & API
+fastapi>=0.111.0
+uvicorn>=0.30.1
+pydantic>=2.7.0
+
+# Real-Time Sign Recognition (MediaPipe + PyTorch BiLSTM)
+torch>=2.2.0
+numpy>=1.26.0
+opencv-python>=4.9.0
+mediapipe==0.10.14
+protobuf>=4.25.3,<5
+
+# Bilingual Speech & AWS Free Tier Cloud Hooks
+gTTS>=2.5.4
+boto3>=1.34.0

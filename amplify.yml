@@ -1,0 +1,12 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - echo "SignLink Campus static assets ready for AWS Amplify hosting"
+  artifacts:
+    baseDirectory: static
+    files:
+      - '**/*'
+  cache:
+    paths: []
