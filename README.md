@@ -42,33 +42,22 @@ Deaf, hard-of-hearing, and non-speaking college students face daily communicatio
 
 ## 📸 Live Screenshots
 
-### 1. Live Detection + 3D Avatar Two-Way Split Studio
-Crisp **white skeleton hand landmarks** with dark contour for bright classroom whiteboards, live **PyTorch CUDA BiLSTM** probabilities, `90`-frame buffer gauge, and the persistent **Campus Avatar** on a sunlit sandstone pedestal.
+### 1. Highlight — White Skeleton Live Detection + 3D Avatar Studio
+Crisp **white skeleton hand landmarks** with dark contour for bright classroom whiteboards, live **PyTorch CUDA BiLSTM** probabilities (`Hello: 48%`), `90`-frame buffer gauge, and the persistent **Campus Avatar** on a sunlit sandstone pedestal.
 
 <div align="center">
-  <table>
-    <tr>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/studio_white_skeleton.jpg" alt="White skeleton MediaPipe tracking in SignLink Campus Studio" width="100%" />
-        <br/>
-        <b>White Skeleton Tracking · Live Softmax (`Hello: 48%`)</b>
-      </td>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/studio_teal_landmarks.jpg" alt="High-FPS hand landmark tracking in SignLink Campus Studio" width="100%" />
-        <br/>
-        <b>High-Contrast Landmarks · `16.2 FPS` (`Hello: 49%`)</b>
-      </td>
-    </tr>
-  </table>
+  <img src="docs/screenshots/studio_white_skeleton.jpg" alt="White skeleton MediaPipe hand tracking in SignLink Campus Studio" width="92%" />
+  <br/>
+  <sub><em>Highlight view: live white-skeleton hand tracking (<code>15.7 FPS</code>), calibrated softmax probabilities, and sunlit 3D signing avatar side by side.</em></sub>
 </div>
 
-### 2. Classroom-Ready Campus Workspace
-Designed with a calm, high-contrast **warm editorial daylight palette** (alabaster, sandstone, terracotta, and botanical teal — zero harsh dark/navy UI), campus zone selectors (`Lecture Hall`, `Library Desk`, `Hostel & Mess`, `Admin & Clinic`), editable student name, and **Interactive Demo Pad** fallback for webcam-free evaluation.
+### 2. High-Contrast Landmarks & Campus Controls
+Warm editorial daylight UI (alabaster, sandstone, terracotta, and botanical teal — zero harsh dark/navy backgrounds), campus zone selectors (`Lecture Hall`, `Library Desk`, `Hostel & Mess`, `Admin & Clinic`), editable student name, bilingual English/Hindi speech, and **Interactive Demo Pad** fallback for webcam-free evaluation.
 
 <div align="center">
-  <img src="docs/screenshots/studio_campus_live.jpg" alt="SignLink Campus Studio running in a classroom" width="88%" />
+  <img src="docs/screenshots/studio_teal_landmarks.jpg" alt="High-FPS hand landmark tracking in SignLink Campus Studio" width="88%" />
   <br/>
-  <sub><em>Live campus test with interactive Demo Pad, two-way split layout, and bilingual English/Hindi controls.</em></sub>
+  <sub><em>High-contrast teal/terracotta landmark mode (<code>16.2 FPS</code>, <code>Hello: 49%</code>) with live two-way split layout.</em></sub>
 </div>
 
 ---
